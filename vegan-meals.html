@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vegan Meals</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bone:       #F5F0E8;
+      --bone-dark:  #EDE6D6;
+      --sage:       #87A878;
+      --sage-dark:  #4A6741;
+      --salmon:     #ffb0f3;
+      --charcoal:   #2C2C2C;
+      --mid:        #6B6B6B;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bone);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bone);
+      border-bottom: 1px solid var(--bone-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 60px;
+      height: 68px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: var(--sage-dark);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--salmon); }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--charcoal);
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--salmon); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 80px 60px 60px;
+      gap: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: var(--sage);
+      opacity: 0.08;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--sage-dark);
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.2rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--charcoal);
+      margin-bottom: 24px;
+    }
+
+    .hero-title .accent { color: var(--salmon); }
+    .hero-title .green  { color: var(--sage-dark); }
+
+    .hero-tagline {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--mid);
+      margin-bottom: 40px;
+      line-height: 1.7;
+      max-width: 380px;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      background: var(--sage-dark);
+      color: #fff;
+      padding: 15px 36px;
+      border-radius: 50px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    .hero-cta:hover { background: var(--salmon); transform: translateY(-2px); }
+
+    /* Hero plate cluster */
+    .hero-plates {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 460px;
+    }
+
+    .plate {
+      position: absolute;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid var(--bone);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease;
+    }
+
+    .plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .plate:hover img {
+      transform: scale(1.1);
+    }
+
+    .plate-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(44, 44, 44, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: opacity 0.3s ease;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .plate:hover .plate-overlay {
+      opacity: 1;
+    }
+
+    .plate-main {
+      width: 280px;
+      height: 280px;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .plate-main:hover {
+      transform: translate(-50%, -50%) scale(1.05);
+      z-index: 4;
+    }
+
+    .plate-left {
+      width: 200px;
+      height: 200px;
+      z-index: 2;
+      top: 50%;
+      left: 0%;
+      transform: translateY(-50%);
+    }
+
+    .plate-left:hover {
+      transform: translateY(-50%) scale(1.05);
+      z-index: 4;
+    }
+
+    .plate-right {
+      width: 200px;
+      height: 200px;
+      z-index: 2;
+      top: 50%;
+      right: 0%;
+      transform: translateY(-50%);
+    }
+
+    .plate-right:hover {
+      transform: translateY(-50%) scale(1.05);
+      z-index: 4;
+    }
+
+    /* hero stats */
+    .hero-stats {
+      display: flex;
+      gap: 36px;
+      margin-top: 48px;
+    }
+
+    .stat-item { display: flex; flex-direction: column; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--sage-dark);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--mid);
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 90px 60px; }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--salmon);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      color: var(--charcoal);
+      margin-bottom: 48px;
+      max-width: 460px;
+      line-height: 1.2;
+    }
+
+    /* ── FEATURED ── */
+    .featured { background: var(--bone-dark); }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .featured-card {
+      background: var(--bone);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .featured-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+
+    .featured-img-wrapper {
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .featured-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .featured-card:hover .featured-img {
+      transform: scale(1.06);
+    }
+
+    .featured-body { padding: 24px; }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 10px;
+    }
+
+    .tag-breakfast { background: #FDE8DF; color: var(--salmon); }
+    .tag-lunch     { background: #DFF0DA; color: var(--sage-dark); }
+    .tag-dinner    { background: #E2EAE0; color: var(--sage-dark); }
+    .tag-dessert   { background: #F5E6F0; color: #9B5E8A; }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--mid);
+      font-weight: 400;
+    }
+
+    .card-meta span { display: flex; align-items: center; gap: 5px; }
+
+    /* ── RECIPE GRID ── */
+    .recipes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .recipe-card {
+      background: var(--bone);
+      border: 1.5px solid var(--bone-dark);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      cursor: pointer;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 36px rgba(0,0,0,0.1);
+      border-color: var(--sage);
+    }
+
+    .recipe-img-wrapper {
+      width: 100%;
+      height: 180px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .recipe-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .recipe-card:hover .recipe-img {
+      transform: scale(1.06);
+    }
+
+    .recipe-body { padding: 20px; }
+
+    .recipe-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin: 10px 0 8px;
+      line-height: 1.3;
+    }
+
+    .recipe-desc {
+      font-size: 0.82rem;
+      color: var(--mid);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .recipe-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--mid);
+    }
+
+    .difficulty {
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.7rem;
+    }
+
+    .difficulty-easy   { background: #DFF0DA; color: var(--sage-dark); }
+    .difficulty-medium { background: #FDE8DF; color: var(--salmon); }
+
+    /* ── ABOUT ── */
+    .about {
+      background: var(--sage-dark);
+      color: #fff;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 80px;
+    }
+
+    .about .section-label { color: var(--sage); opacity: 0.9; }
+
+    .about .section-title {
+      color: #fff;
+      margin-bottom: 24px;
+    }
+
+    .about-text {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 20px;
+    }
+
+    .about-values {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .about-value {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .value-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--salmon);
+      flex-shrink: 0;
+    }
+
+    .about-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .about-block {
+      border-radius: 16px;
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .about-block:nth-child(1) { background: rgba(255,255,255,0.08); grid-column: span 2; }
+    .about-block:nth-child(2) { background: var(--salmon); }
+    .about-block:nth-child(3) { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+
+    .about-block .icon { font-size: 2.4rem; }
+
+    .about-block-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .about-block-label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal);
+      color: rgba(255,255,255,0.6);
+      padding: 48px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .footer-logo span { color: var(--salmon); }
+
+    .footer-tagline {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.5);
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--salmon); }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 56px;
+      height: 3px;
+      background: var(--salmon);
+      border-radius: 2px;
+      margin-bottom: 20px;
+    }
+
+    /* ── SCROLL REVEAL (simple fade) ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav>
+    <a href="#home" class="nav-logo">Vegan<span>Meals</span></a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#featured">Featured</a></li>
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section id="home" class="hero">
+    <div class="hero-text reveal">
+      <span class="hero-eyebrow">🌱 100% Plant-Based</span>
+      <h1 class="hero-title">
+        Eat <span class="accent">Good,</span><br/>
+        Feel <span class="green">Better.</span>
+      </h1>
+      <p class="hero-tagline">
+        Simple. Plant-based. Delicious.<br/>
+        Discover wholesome vegan recipes crafted for real life — no fuss, all flavor.
+      </p>
+      <a href="#recipes" class="hero-cta">Browse Recipes →</a>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">10</span>
+          <span class="stat-label">Recipes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4</span>
+          <span class="stat-label">Categories</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">Vegan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-plates reveal">
+      <div class="plate plate-left">
+        <img src="images/chia_pudding.jpg" alt="Chia Seed Pudding" />
+        <div class="plate-overlay">
+          <span>Chia Pudding</span>
+        </div>
+      </div>
+      <div class="plate plate-main">
+        <img src="images/buddha_bowl.png" alt="Buddha Bowl" />
+        <div class="plate-overlay">
+          <span>Buddha Bowl</span>
+        </div>
+      </div>
+      <div class="plate plate-right">
+        <img src="images/mango_curry.png" alt="Mango Chickpea Curry" />
+        <div class="plate-overlay">
+          <span>Mango Curry</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FEATURED ══ -->
+  <section id="featured" class="featured">
+    <div class="reveal">
+      <span class="section-label">Staff Picks</span>
+      <div class="divider"></div>
+      <h2 class="section-title">This Week's Featured Dishes</h2>
+    </div>
+    <div class="featured-grid">
+
+      <div class="featured-card reveal">
+        <div class="featured-img-wrapper">
+          <img class="featured-img" src="images/avocado_toast.png" alt="Avocado Toast with Microgreens" />
+        </div>
+        <div class="featured-body">
+          <span class="tag tag-breakfast">Breakfast</span>
+          <h3 class="card-title">Avocado Toast with Microgreens</h3>
+          <div class="card-meta">
+            <span>⏱ 10 min</span>
+            <span>🔥 280 kcal</span>
+            <span>⭐ Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-card reveal">
+        <div class="featured-img-wrapper">
+          <img class="featured-img" src="images/buddha_bowl.png" alt="Buddha Bowl with Tahini Dressing" />
+        </div>
+        <div class="featured-body">
+          <span class="tag tag-lunch">Lunch</span>
+          <h3 class="card-title">Buddha Bowl with Tahini Dressing</h3>
+          <div class="card-meta">
+            <span>⏱ 25 min</span>
+            <span>🔥 420 kcal</span>
+            <span>⭐ Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-card reveal">
+        <div class="featured-img-wrapper">
+          <img class="featured-img" src="images/chocolate_mousse.jpg" alt="Raw Chocolate Mousse" />
+        </div>
+        <div class="featured-body">
+          <span class="tag tag-dessert">Dessert</span>
+          <h3 class="card-title">Raw Chocolate Mousse</h3>
+          <div class="card-meta">
+            <span>⏱ 15 min</span>
+            <span>🔥 310 kcal</span>
+            <span>⭐ Easy</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ RECIPE GRID ══ -->
+  <section id="recipes">
+    <div class="reveal">
+      <span class="section-label">All Recipes</span>
+      <div class="divider"></div>
+      <h2 class="section-title">Every Dish, All Plant-Based</h2>
+    </div>
+    <div class="recipes-grid">
+
+      <!-- 1 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/avocado_toast.png" alt="Avocado Toast with Microgreens" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-breakfast">Breakfast</span>
+          <h3 class="recipe-title">Avocado Toast with Microgreens</h3>
+          <p class="recipe-desc">Creamy avocado on sourdough topped with fresh microgreens, lemon zest & a pinch of chili flakes.</p>
+          <div class="recipe-meta">
+            <span>⏱ 10 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/lentil_soup.png" alt="Creamy Coconut Lentil Soup" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-lunch">Lunch</span>
+          <h3 class="recipe-title">Creamy Coconut Lentil Soup</h3>
+          <p class="recipe-desc">A warming red lentil soup with coconut milk, ginger, turmeric and a squeeze of lime.</p>
+          <div class="recipe-meta">
+            <span>⏱ 35 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/buddha_bowl.png" alt="Buddha Bowl with Tahini Dressing" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-lunch">Lunch</span>
+          <h3 class="recipe-title">Buddha Bowl with Tahini Dressing</h3>
+          <p class="recipe-desc">Roasted veggies, chickpeas, brown rice and kale drizzled in a creamy tahini lemon dressing.</p>
+          <div class="recipe-meta">
+            <span>⏱ 25 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/stuffed_peppers.png" alt="Stuffed Bell Peppers with Quinoa" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-dinner">Dinner</span>
+          <h3 class="recipe-title">Stuffed Bell Peppers with Quinoa</h3>
+          <p class="recipe-desc">Colorful peppers filled with herby quinoa, black beans, corn and smoky paprika tomato sauce.</p>
+          <div class="recipe-meta">
+            <span>⏱ 45 min</span>
+            <span class="difficulty difficulty-medium">Medium</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/mushroom_risotto.png" alt="Mushroom & Spinach Risotto" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-dinner">Dinner</span>
+          <h3 class="recipe-title">Mushroom & Spinach Risotto</h3>
+          <p class="recipe-desc">Rich and velvety arborio rice with wild mushrooms, wilted spinach and a drizzle of truffle oil.</p>
+          <div class="recipe-meta">
+            <span>⏱ 40 min</span>
+            <span class="difficulty difficulty-medium">Medium</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/mango_curry.png" alt="Mango Chickpea Curry" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-dinner">Dinner</span>
+          <h3 class="recipe-title">Mango Chickpea Curry</h3>
+          <p class="recipe-desc">Sweet mango meets spiced chickpeas in a fragrant coconut curry sauce served over basmati rice.</p>
+          <div class="recipe-meta">
+            <span>⏱ 30 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/zucchini_noodles.jpg" alt="Zucchini Noodles with Pesto" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-dinner">Dinner</span>
+          <h3 class="recipe-title">Zucchini Noodles with Pesto</h3>
+          <p class="recipe-desc">Light spiralized zucchini tossed in vibrant basil pesto with cherry tomatoes and toasted pine nuts.</p>
+          <div class="recipe-meta">
+            <span>⏱ 15 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/chia_pudding.jpg" alt="Chia Seed Pudding with Berries" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-breakfast">Breakfast</span>
+          <h3 class="recipe-title">Chia Seed Pudding with Berries</h3>
+          <p class="recipe-desc">Overnight chia pudding made with oat milk, topped with mixed berries, maple syrup and granola.</p>
+          <div class="recipe-meta">
+            <span>⏱ 5 min + overnight</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/sweet_potato_tacos.jpg" alt="Sweet Potato Black Bean Tacos" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-lunch">Lunch</span>
+          <h3 class="recipe-title">Sweet Potato Black Bean Tacos</h3>
+          <p class="recipe-desc">Roasted sweet potato and spiced black beans in corn tortillas with avocado crema and pickled onion.</p>
+          <div class="recipe-meta">
+            <span>⏱ 35 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="recipe-card reveal">
+        <div class="recipe-img-wrapper">
+          <img class="recipe-img" src="images/chocolate_mousse.jpg" alt="Raw Chocolate Mousse" />
+        </div>
+        <div class="recipe-body">
+          <span class="tag tag-dessert">Dessert</span>
+          <h3 class="recipe-title">Raw Chocolate Mousse</h3>
+          <p class="recipe-desc">Silky smooth mousse made with ripe avocado, raw cacao, medjool dates and a touch of vanilla.</p>
+          <div class="recipe-meta">
+            <span>⏱ 15 min</span>
+            <span class="difficulty difficulty-easy">Easy</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ ABOUT ══ -->
+  <section id="about" class="about">
+    <div class="reveal">
+      <span class="section-label">Our Philosophy</span>
+      <div class="divider"></div>
+      <h2 class="section-title">Food That's Good for You & the Planet</h2>
+      <p class="about-text">
+        We believe that eating well shouldn't be complicated. Vegan Meals was born from a simple idea — that plant-based cooking can be accessible, satisfying, and deeply delicious for everyone, not just the dedicated vegan.
+      </p>
+      <p class="about-text">
+        Every recipe is crafted with real, whole ingredients and designed for the busy 20-something who wants to eat better without spending hours in the kitchen.
+      </p>
+      <div class="about-values">
+        <div class="about-value"><div class="value-dot"></div> Whole, minimally processed ingredients</div>
+        <div class="about-value"><div class="value-dot"></div> Recipes under 45 minutes, always</div>
+        <div class="about-value"><div class="value-dot"></div> Budget-friendly and accessible</div>
+        <div class="about-value"><div class="value-dot"></div> No compromise on flavor</div>
+      </div>
+    </div>
+
+    <div class="about-visual reveal">
+      <div class="about-block">
+        <span class="icon">🌍</span>
+        <span class="about-block-num">73%</span>
+        <span class="about-block-label">Less CO₂ vs. meat-based diet</span>
+      </div>
+      <div class="about-block">
+        <span class="icon">🥦</span>
+        <span class="about-block-num">10</span>
+        <span class="about-block-label">Curated recipes</span>
+      </div>
+      <div class="about-block">
+        <span class="icon">⏱</span>
+        <span class="about-block-num">≤45</span>
+        <span class="about-block-label">Minutes per meal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div>
+      <div class="footer-logo">Vegan<span>Meals</span></div>
+      <div class="footer-tagline">Simple. Plant-based. Delicious.</div>
+    </div>
+    <ul class="footer-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#featured">Featured</a></li>
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <div class="footer-copy">© 2026 VeganMeals. All rights reserved.</div>
+  </footer>
+
+  <!-- ══ SCROLL REVEAL SCRIPT ══ -->
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
